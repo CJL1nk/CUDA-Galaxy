@@ -111,14 +111,29 @@ __global__ void physicsKernel(const float* bodyXPos, const float* bodyYPos, floa
     bodyYVel[idx] += ay * dt;
 }
 
-__global__ void positionKernel(float* bodyXPos, float* bodyYPos, const float* bodyXVel, const float* bodyYVel, int numBodies) {
+__global__ void positionKernel(float* bodyXPos, float* bodyYPos, float* bodyXVel, float* bodyYVel, const int numBodies, const float distancePerPixel, const int windowWidth, const int windowHeight) {
 
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
 
     if (idx >= numBodies) return; // Exit early if body index is out of bounds
 
-    bodyXPos[idx] += bodyXVel[idx];
-    bodyYPos[idx] += bodyYVel[idx];
+    const float maxX = windowWidth * distancePerPixel;
+    const float maxY = windowHeight * distancePerPixel;
+
+    const float newXPos = bodyXPos[idx] + bodyXVel[idx];
+    const float newYPos = bodyYPos[idx] + bodyYVel[idx];
+
+    if (newXPos > 0.0f && newXPos < maxX) { bodyXPos[idx] = newXPos; }
+    else {
+        bodyXVel[idx] *= -1;
+        bodyXPos[idx] = (newXPos <= 0.f) ? 0.f : maxX;
+    }
+
+    if (newYPos > 0.0f && newYPos < maxY) { bodyYPos[idx] = newYPos; }
+    else {
+        bodyYVel[idx] *= -1;
+        bodyYPos[idx] = (newYPos <= 0.f) ? 0.f : maxY;
+    }
 }
 
 __global__ void generateHeatMap(const int* densityMap, uint8_t* heatMap, float* d_prevNormalized, const int numCells) {
@@ -127,7 +142,7 @@ __global__ void generateHeatMap(const int* densityMap, uint8_t* heatMap, float* 
 
     if (idx >= numCells) return; // Exit early if body index is out of bounds
 
-    float raw = densityMap[idx] / 20.0f;
+    float raw = densityMap[idx] / 5.0f;
     raw = fminf(fmaxf(raw, 0.0f), 1.0f);
 
     // Smooth only brightness
@@ -186,4 +201,3 @@ __device__ void hsvToRgb(float h, float s, float v, float& r, float& g, float& b
 __device__ __forceinline__ float lerp1(float a, float b, float t) {
     return a + t * (b - a);
 }
-

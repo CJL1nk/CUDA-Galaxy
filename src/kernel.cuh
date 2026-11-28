@@ -16,7 +16,7 @@ __global__ void generateDensityMap(const int* bodyCells, int* densityMap, int nu
 
 __global__ void physicsKernel(const float* bodyXPos, const float* bodyYPos, float* bodyXVel, float* bodyYVel, float* mass, int* bodyCells, int numBodies);
 
-__global__ void positionKernel(float* bodyXPos, float* bodyYPos, const float* bodyXVel, const float* bodyYVel, int numBodies);
+__global__ void positionKernel(float* bodyXPos, float* bodyYPos, float* bodyXVel, float* bodyYVel, int numBodies, float distancePerPixel, int windowWidth, int windowHeight);
 
 __global__ void generateHeatMap(const int* densityMap, uint8_t* heatMap, float* d_prevNormalized, int numCells);
 

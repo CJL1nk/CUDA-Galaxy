@@ -11,7 +11,7 @@ void generateRandomBodies(int numBodies, float* bodyXPos, float* bodyYPos, float
 
     std::uniform_real_distribution<float> randomX(0.0, static_cast<float>(windowSize.width) * distancePerPixel);
     std::uniform_real_distribution<float> randomY(0.0, static_cast<float>(windowSize.height) * distancePerPixel);
-    std::uniform_real_distribution<float> randomMass(150.0, 2000.0);
+    std::uniform_real_distribution<float> randomMass(150.0, 300.0);
 
     for (int i = 0; i < numBodies; i++) {
         bodyXPos[i] = randomX(gen);
@@ -32,18 +32,30 @@ void generateGalaxyBodies(int numBodies, float* bodyXPos, float* bodyYPos, float
     float maxRadius = std::min(windowSize.width, windowSize.height) * distancePerPixel * 0.45f;
 
     std::uniform_real_distribution<float> randomAngle(0.0f, 2.0f * M_PI);
-    std::uniform_real_distribution<float> randomMass(150.0f, 300.0f);
+    std::uniform_real_distribution<float> randomMass(1.0f, 1000.0f);
     std::normal_distribution<float> randomNoise(0.0f, maxRadius * 0.05f);
     std::exponential_distribution<float> radialDist(2.0f / maxRadius);
 
-    // Silly black hole
+    /*/ Silly black hole
     bodyXPos[0] = centerX;
     bodyYPos[0] = centerY;
     bodyXVel[0] = 0.0f;
     bodyYVel[0] = 0.0f;
-    mass[0] = 5000000.f; // 5 million stars
+    mass[0] = 1000000000.f; // 5 million stars/
 
-    for (int i = 1; i < numBodies; i++) {
+    /*bodyXPos[1] = centerX + 300;
+    bodyYPos[1] = centerY - 50;
+    bodyXVel[1] = 500.0f;
+    bodyYVel[1] = -150.0f;
+    mass[1] = 100000000.f; // 5 million stars
+
+    bodyXPos[2] = centerX;
+    bodyYPos[2] = centerY + 350;
+    bodyXVel[2] = 0.0f;
+    bodyYVel[2] = 500.0f;
+    mass[2] = 100000000.f; // 5 million stars*/
+
+    for (int i = 2; i < numBodies; i++) {
         float radius = radialDist(gen);
         if (radius > maxRadius) radius = maxRadius;
 
@@ -82,7 +94,7 @@ void generateGalaxyBodies(int numBodies, float* bodyXPos, float* bodyYPos, float
         if (r > 0.01f) {
             // Keplerian velocity: v = sqrt(GM/r)
             // For visual effect, use a simplified version
-            float orbitalSpeed = std::sqrt(1000000.0f / (r + 10.0f)) * 0.8f;
+            float orbitalSpeed = std::sqrt(10000000.0f / (r + 10.0f)) * 0.8f;
 
             // Perpendicular to radius (tangential velocity)
             bodyXVel[i] = -dy / r * orbitalSpeed;

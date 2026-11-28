@@ -8,11 +8,11 @@ int main() {
     // GLFW Setup +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
     // GLFW Window stuff
-    const WindowSize windowSize = {1920, 1080}; // Going above ~1250x1200 for some reason breaks the program
+    constexpr WindowSize windowSize = {1920, 1080}; // Going above ~1250x1200 for some reason breaks the program
     GLFWwindow* window = createWindow(windowSize.width, windowSize.height, "CUDA Galaxy");
 
     // Fullscreen
-    const float vertices[] = {
+    constexpr float vertices[] = {
         -1.f, -1.f,   0.f, 0.f,
          1.f, -1.f,   1.f, 0.f,
          1.f,  1.f,   1.f, 1.f,
@@ -50,11 +50,11 @@ int main() {
 
     // End of OpenGL setup
 
-    float distancePerPixel = 50.0f;
+    const float distancePerPixel = 50.0f;
 
     constexpr int numBodies = 150000;
-    int bodiesSize = numBodies * sizeof(float);
-    int numCells = windowSize.width * windowSize.height;
+    const int bodiesSize = numBodies * sizeof(float);
+    const int numCells = windowSize.width * windowSize.height;
 
     float* bodyXPos = (float*)malloc(bodiesSize);
     float* bodyYPos = (float*)malloc(bodiesSize);
@@ -136,7 +136,7 @@ int main() {
         // Shared mem for W speed W kai cenat
         size_t shmemSize = 3 * threadsPerBlock * sizeof(float);
         physicsKernel<<<blocks, threadsPerBlock, shmemSize>>>(d_bodyXPos, d_bodyYPos, d_bodyXVel, d_bodyYVel, d_mass, d_bodyCells, numBodies);
-        positionKernel<<<blocks, threadsPerBlock>>>(d_bodyXPos, d_bodyYPos, d_bodyXVel, d_bodyYVel, numBodies);
+        positionKernel<<<blocks, threadsPerBlock>>>(d_bodyXPos, d_bodyYPos, d_bodyXVel, d_bodyYVel, numBodies, distancePerPixel, windowSize.width, windowSize.height);
 
         generateDensityMap<<<blocks, threadsPerBlock>>>(d_bodyCells, d_densityMap, numBodies);
         generateHeatMap<<<cellBlocks, threadsPerBlock>>>(d_densityMap, d_heatMap, d_prevNormalized, numCells);

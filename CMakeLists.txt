@@ -18,6 +18,8 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glfw)
 
+set(CMAKE_CUDA_ARCHITECTURES native)
+
 add_library(glad_gl_core STATIC external/glad/src/glad.c)
 target_include_directories(glad_gl_core PUBLIC ./external/glad/include)
 
